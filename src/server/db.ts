@@ -25,6 +25,13 @@ export function getDB(): DB {
     if (raw) {
       const parsed = JSON.parse(raw) as DB;
       if (parsed.version === 1) {
+        /* Failure simulations are session-scoped developer tools. They must
+           never resurrect from storage — a stale "network down" flag would
+           brick the app across reloads with no visible way back. */
+        if (parsed.settings) {
+          parsed.settings.simulateNetworkFailure = false;
+          parsed.settings.simulateProviderFailure = false;
+        }
         cache = parsed;
         return cache;
       }

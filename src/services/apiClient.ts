@@ -36,7 +36,20 @@ async function through<T>(fn: () => Promise<T>): Promise<T> {
     await delay(420);
     throw new NetworkError();
   }
-  return fn();
+  try {
+    return await fn();
+  } catch (e) {
+    /* Known contract errors pass through untouched. Anything else is an
+       internal service bug — surface it honestly instead of masquerading
+       as a network outage, and keep the original for debugging. */
+    if (e instanceof api.ApiError || e instanceof NetworkError) throw e;
+    console.error("[revpilot] internal service error:", e);
+    throw new api.ApiError(
+      500,
+      "INTERNAL",
+      "The revenue service hit an unexpected problem. No data was changed — please try again.",
+    );
+  }
 }
 
 export const client = {

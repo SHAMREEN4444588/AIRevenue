@@ -318,7 +318,7 @@ function DemoPanel() {
                   on={settings.simulateNetworkFailure}
                   onChange={(v) => patch({ simulateNetworkFailure: v })}
                   label="Network failure"
-                  desc="All API calls fail so every screen's error + retry state can be shown."
+                  desc="All API calls fail so every screen's error + retry state can be shown. Session-scoped — auto-resets on reload so it can never brick the app."
                 />
               </section>
 
